@@ -93,8 +93,11 @@ const Typewriter = () => {
   );
 };
 
-const Hero = () => {
+const Hero = ({ revealed = true }: { revealed?: boolean }) => {
   const isMobile = useMediaQuery('(max-width: 768px)');
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouseX = useMotionValue(-1000);
   const mouseY = useMotionValue(-1000);
   const maskImage = useMotionTemplate`radial-gradient(circle at ${mouseX}px ${mouseY}px, black 0%, black 100px, transparent 150px)`;
@@ -131,17 +134,25 @@ const Hero = () => {
       {/* 1. Name typography */}
       <div style={{ position: 'absolute', top: isMobile ? '12vh' : '15vh', left: '5vw', zIndex: 10, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? '0' : '3vw', pointerEvents: 'none' }}>
         <motion.h1
-          initial={{ x: -100, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 1.2, delay: 3.0, type: 'spring', bounce: 0.3 }}
+          initial={prefersReducedMotion ? false : { x: -100, opacity: 0 }}
+          animate={revealed ? { x: 0, opacity: 1 } : { x: -100, opacity: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 1.0, delay: revealed ? 0.05 : 0, type: 'spring', bounce: 0.25 }
+          }
           style={{ fontSize: isMobile ? 'clamp(3rem, 12vw, 6rem)' : 'clamp(3rem, 8vw, 7rem)', fontWeight: 900, margin: 0, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: isMobile ? 0.9 : 1 }}
         >
           Utkarsh
         </motion.h1>
         <motion.h1
-          initial={{ x: -100, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 1.2, delay: 3.1, type: 'spring', bounce: 0.3 }}
+          initial={prefersReducedMotion ? false : { x: -100, opacity: 0 }}
+          animate={revealed ? { x: 0, opacity: 1 } : { x: -100, opacity: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 1.0, delay: revealed ? 0.15 : 0, type: 'spring', bounce: 0.25 }
+          }
           style={{ fontSize: isMobile ? 'clamp(3rem, 12vw, 6rem)' : 'clamp(3rem, 8vw, 7rem)', fontWeight: 900, margin: 0, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: isMobile ? 0.9 : 1, color: 'transparent', WebkitTextStroke: '2px var(--text-color)' }}
         >
           Jain
@@ -150,12 +161,16 @@ const Hero = () => {
 
       {/* 2. Image anchored to the right */}
       <motion.div
-        initial={{ y: '100%', opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{
-          y: { duration: 1.5, delay: 3.7, ease: [0.16, 1, 0.3, 1] },
-          opacity: { duration: 1.5, delay: 3.7, ease: [0.16, 1, 0.3, 1] }
-        }}
+        initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+        animate={revealed ? { y: 0, opacity: isMobile ? 0.8 : 1 } : { y: '100%', opacity: 0 }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : {
+                y: { duration: 1.2, delay: revealed ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] },
+                opacity: { duration: 1.2, delay: revealed ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] },
+              }
+        }
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{
@@ -204,9 +219,9 @@ const Hero = () => {
 
       {/* 3. Accent Quote Cycler */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.5, delay: 4.8 }}
+        initial={prefersReducedMotion ? false : { opacity: 0 }}
+        animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+        transition={prefersReducedMotion ? { duration: 0 } : { duration: 1.1, delay: revealed ? 0.65 : 0 }}
         style={{
           position: 'absolute',
           top: isMobile ? '35vh' : '45vh',
@@ -220,9 +235,13 @@ const Hero = () => {
 
       {/* 4. Typewriter Greetings */}
       <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1, delay: 4.5, ease: [0.16, 1, 0.3, 1] }}
+        initial={prefersReducedMotion ? false : { opacity: 0, x: -50 }}
+        animate={revealed ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : { duration: 0.9, delay: revealed ? 0.5 : 0, ease: [0.16, 1, 0.3, 1] }
+        }
         style={{
           position: 'absolute',
           top: isMobile ? '28vh' : 'auto',

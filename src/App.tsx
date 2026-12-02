@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { Analytics } from '@vercel/analytics/react';
 import { MouseProvider } from './contexts/MouseContext';
 import Navbar from './components/Navbar';
-import LoadingScreen from './components/LoadingScreen';
+import GenerativeIntro, { shouldPlayIntro } from './components/GenerativeIntro';
 import Hero from './sections/Hero';
 import About from './sections/About';
 import Projects from './sections/Projects';
@@ -16,6 +16,17 @@ import { GlobalBackground } from './components/GlobalBackground';
 
 function App() {
   const lenisRef = useRef<Lenis | null>(null);
+  const [introActive, setIntroActive] = useState<boolean>(() => shouldPlayIntro());
+  const [homepageRevealed, setHomepageRevealed] = useState<boolean>(() => !shouldPlayIntro());
+
+  const handleIntroReveal = useCallback(() => {
+    setHomepageRevealed(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setHomepageRevealed(true);
+    setIntroActive(false);
+  }, []);
 
   useEffect(() => {
     // Normal free-scrolling Lenis configuration
@@ -24,14 +35,16 @@ function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
 
+    let rafId = 0;
     function raf(time: number) {
       lenisRef.current?.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       lenisRef.current?.destroy();
     };
   }, []);
@@ -42,7 +55,12 @@ function App() {
       <NoiseOverlay />
       <CustomCursor />
       <div className="app-container">
-        <LoadingScreen />
+        {introActive && (
+          <GenerativeIntro
+            onReveal={handleIntroReveal}
+            onComplete={handleIntroComplete}
+          />
+        )}
       <Navbar />
       
       {/* Global Construction Lines */}
@@ -55,7 +73,7 @@ function App() {
       </div>
 
       <main>
-        <Hero />
+        <Hero revealed={homepageRevealed} />
         <About />
         <Projects />
         <TechStack />
